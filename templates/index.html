@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ajax Systems | Devices</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+      body {
+        background: #000000;
+        color: #ffffff;
+      }
+
+      h1,
+      .h3,
+      .card-title,
+      .form-label,
+      .table thead th,
+      .table td,
+      .table th,
+      .alert,
+      .text-muted,
+      p {
+        color: #ffffff;
+      }
+
+      .text-muted,
+      .form-text,
+      .small {
+        color: #cccccc !important;
+      }
+
+      .card {
+        background: #0d0d0d;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .btn-primary {
+        background-color: #0055FF;
+        border-color: #0055FF;
+        color: #ffffff;
+      }
+
+      .btn-primary:hover,
+      .btn-primary:focus {
+        background-color: #0042d1;
+        border-color: #0042d1;
+      }
+
+      .btn-outline-light {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+
+      .table {
+        color: #e9ecef;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 0.75rem;
+        border-collapse: separate;
+        overflow: hidden;
+      }
+
+      .table th,
+      .table td {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: #e3e7ec;
+      }
+
+      .table thead th {
+        color: #ffffff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .table-striped > tbody > tr:nth-of-type(odd) > * {
+        background-color: rgba(255, 255, 255, 0.03);
+      }
+
+      .table-hover tbody tr:hover > * {
+        background-color: rgba(255, 255, 255, 0.05);
+      }
+
+      .table-responsive {
+        border-radius: 0.75rem;
+        overflow: hidden;
+      }
+
+      .alert {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .alert-success {
+        color: #0f5132;
+        background-color: #d1e7dd;
+        border-color: #badbcc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3">Ajax Systems</h1>
+          <p class="text-muted mb-0">Security sensors and hubs management dashboard.</p>
+        </div>
+        <a href="{{ url_for('create') }}" class="btn btn-primary">New Device</a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Battery</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for device in devices %}
+                  <tr>
+                    <td>{{ device.id }}</td>
+                    <td>{{ device.name }}</td>
+                    <td>{{ device.type }}</td>
+                    <td>{{ device.status }}</td>
+                    <td>{{ device.battery }}%</td>
+                    <td class="text-end">
+                      <a href="{{ url_for('edit', device_id=device.id) }}" class="btn btn-sm btn-outline-light me-2">Edit</a>
+                      <form action="{{ url_for('delete', device_id=device.id) }}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No security devices registered yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
