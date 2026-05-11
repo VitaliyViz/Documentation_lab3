@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from dal import SecurityDeviceRepository
-from bll import SecurityDeviceService, ConsoleLogger
+from bll import SecurityDeviceService, ConsoleLogger, ConsoleOutputStrategy, KafkaOutputStrategy
 import config
 
 app = Flask(__name__)
@@ -9,8 +9,14 @@ app.secret_key = "replace-this-with-a-secure-key"
 repository = SecurityDeviceRepository()
 repository.create_tables()
 
+# Initialize logger
 logger = ConsoleLogger() if config.LOGGING_BACKEND == "console" else ConsoleLogger()
-service = SecurityDeviceService(repository, logger=logger)
+
+# Initialize output strategy based on configuration
+output_strategy = ConsoleOutputStrategy() if config.OUTPUT_MODE == "console" else KafkaOutputStrategy()
+
+# Initialize service with dependency injection
+service = SecurityDeviceService(repository, logger=logger, output_strategy=output_strategy)
 
 TYPE_OPTIONS = ["Contact Sensor", "Motion Sensor", "Glass Break Sensor", "Smoke Detector", "Hub"]
 STATUS_OPTIONS = ["Active", "Inactive", "Fault", "Battery Low"]
